@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>패드 대시보드</title>
+<meta name="claude:search" content="태블릿을 가로로 세워 두고 보는 밝은 위젯형 대시보드입니다. 둥근 흰 카드에 큰 시계와 날짜, 날씨, 주가와 환율, 직접 적는 오늘 할 일 세 줄, 정한 날까지 남은 날을 세는 D-day가 들어 있습니다. 휴대폰 홈 화면 위젯, 탁상 시계, 인포 디스플레이와 비슷합니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light;--bg:#f2f2f7;--card:#ffffff;--ink:#1c1c1e;--soft:#8e8e93;--line:#e5e5ea;--blue:#007aff;--orange:#ff9500;--green:#34c759;--red:#ff3b30}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.35 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+main{height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.05fr);gap:clamp(10px,1.8vh,20px);padding:clamp(12px,2.4vh,28px) max(2.4vw,16px)}
+.c{background:var(--card);border-radius:clamp(16px,2.6vh,26px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);padding:clamp(12px,2.2vh,24px) clamp(14px,1.8vw,26px);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.h{font-size:max(13px,min(2.2vh,1.6vw));font-weight:600;color:var(--soft);display:flex;justify-content:space-between;gap:8px}
+.h b{color:var(--ink);font-weight:600}
+.clock{grid-column:span 3;justify-content:center}
+.time{font-size:min(23vh,15vw);font-weight:250;letter-spacing:-.04em;line-height:.95;font-variant-numeric:tabular-nums;white-space:nowrap}
+.time span{color:var(--soft);font-weight:300;font-size:.3em;letter-spacing:0;margin-left:.25em}
+.date{font-size:min(4vh,2.8vw);font-weight:500;margin-top:.8vh}
+.date em{font-style:normal;color:var(--red)}
+.wx{justify-content:space-between}
+.wx .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wx svg{width:min(11vh,7.5vw);height:auto;flex:none}
+.deg{font-size:min(10vh,6.6vw);font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+.cond{font-size:max(14px,min(2.8vh,2vw));font-weight:600}
+.small{font-size:max(12px,min(1.9vh,1.35vw));color:var(--soft)}
+.small a{color:var(--soft)}
+.mk .val{font-size:min(6.4vh,4.2vw);font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums;margin-top:auto}
+.mk .unit{font-size:.45em;color:var(--soft);font-weight:500;margin-left:.2em}
+.mk .tv{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.mk .tv-footer{margin-top:2px;white-space:nowrap}
+.mk .tv[hidden]{display:none}
+.mk .tv iframe{border:0}
+.todo{grid-column:span 3}
+ul{list-style:none;margin:.6vh 0 0;padding:0;flex:1;display:flex;flex-direction:column;justify-content:space-around}
+li{display:flex;align-items:center;gap:1.2vw;border-bottom:1px solid var(--line)}
+li:last-child{border-bottom:0}
+li input[type=text]{flex:1;background:none;border:0;color:var(--ink);font:inherit;font-size:max(16px,min(3.2vh,2.3vw));padding:.4vh 0;min-height:44px}
+li input[type=text]::placeholder{color:#c7c7cc}
+li input[type=text]:focus{outline:none}
+li.done input[type=text]{color:var(--soft);text-decoration:line-through}
+.chk{appearance:none;flex:none;width:26px;height:26px;border:2px solid #c7c7cc;border-radius:50%;margin:0;cursor:pointer;display:grid;place-items:center}
+.chk:checked{background:var(--blue);border-color:var(--blue)}
+.chk:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.chk:focus-visible{outline:3px solid rgba(0,122,255,.35);outline-offset:2px}
+.trip{background:linear-gradient(160deg,#ffb340,#ff9500);color:#fff;justify-content:space-between}
+.trip .h{color:rgba(255,255,255,.85)}
+.dd{font-size:min(11vh,7vw);font-weight:600;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trip .small{color:rgba(255,255,255,.9)}
+#fs{position:absolute;right:clamp(12px,1.6vw,22px);top:clamp(10px,1.8vh,20px);background:var(--bg);border:0;color:var(--blue);font-weight:600;font-size:13px;line-height:1;font-family:inherit;border-radius:99px;padding:0 14px;min-height:34px;cursor:pointer}
+#fs:focus-visible{outline:3px solid rgba(0,122,255,.35)}
+#note{position:absolute;left:clamp(14px,1.8vw,26px);bottom:clamp(10px,1.6vh,18px)}
+@media(max-width:700px){
+ body{overflow:auto}main{height:auto;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none}
+ .clock,.todo{grid-column:span 2}.time{font-size:22vw}.date{font-size:5vw}.mk{min-height:150px}.wx,.trip{min-height:170px}
+ .deg,.dd{font-size:12vw}.mk .val{font-size:7vw}#note{position:static;margin-top:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section class="c clock">
+    <div class="time" id="time">--:--<span>--</span></div>
+    <div class="date" id="date">날짜를 불러오는 중</div>
+    <button id="fs" type="button">전체 화면</button>
+    <div class="small" id="note"></div>
+  </section>
+
+  <section class="c wx">
+    <div class="h"><b id="city">날씨</b><span id="wxt"></span></div>
+    <div class="row"><div class="deg" id="deg">--°</div><div id="ico"></div></div>
+    <div>
+      <div class="cond" id="cond">날씨 불러오는 중</div>
+      <div class="small" id="hl">&nbsp;</div>
+      <div class="small"><a href="https://open-meteo.com/" target="_blank" rel="noopener">날씨: Open-Meteo</a></div>
+    </div>
+  </section>
+
+  <section class="c mk"><div class="h"><b id="n1">주식 1</b><span>참고 시세</span></div><div class="tv" id="tv1"><div class="val">—</div><div class="small">시세 불러오는 중</div></div><div class="small tv-footer"><a target="_blank" rel="noopener noreferrer">TradingView에서 보기 ↗</a></div></section>
+  <section class="c mk"><div class="h"><b id="n2">주식 2</b><span>참고 시세</span></div><div class="tv" id="tv2"><div class="val">—</div><div class="small">시세 불러오는 중</div></div><div class="small tv-footer"><a target="_blank" rel="noopener noreferrer">TradingView에서 보기 ↗</a></div></section>
+  <section class="c mk"><div class="h"><b>원/달러</b><span>1달러</span></div><div class="val" id="usd">—</div><div class="small" id="fxt">환율 불러오는 중</div></section>
+  <section class="c mk"><div class="h"><b>원/엔</b><span>100엔</span></div><div class="val" id="jpy">—</div><div class="small"><a id="fx-source" href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></div></section>
+
+  <section class="c todo">
+    <div class="h"><b>오늘 할 일</b><span id="cnt"></span></div>
+    <ul id="todo"></ul>
+  </section>
+
+  <section class="c trip">
+    <div class="h"><span id="tripl">D-day</span></div>
+    <div class="dd" id="dd">D-</div>
+    <div class="small" id="tripd"></div>
+  </section>
+</main>
+
+<script>
+/* ===== Settings: change these to make it yours ===== */
+const CONFIG={
+  timeZone:'Asia/Seoul',
+  city:{name:'서울',lat:37.5665,lon:126.978},
+  stocks:[
+    {name:'현대차',symbol:'KRX:005380'},
+    {name:'QLD',symbol:'AMEX:QLD'}
+  ],
+  countdown:{name:'새해',start:'2027-01-01',end:'2027-01-01'}
+};
+/* ==================================================== */
+{
+const TZ=CONFIG.timeZone;
+const $=id=>document.getElementById(id);
+const fails=new Set();
+const note=()=>{$('note').textContent=fails.size?'일부 외부 데이터를 불러오지 못했어요.':''};
+
+/* clock */
+const fmt=new Intl.DateTimeFormat('ko-KR',{timeZone:TZ,year:'numeric',month:'numeric',day:'numeric',weekday:'long',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const parts=d=>Object.fromEntries(fmt.formatToParts(d).map(p=>[p.type,p.value]));
+let lastDay='';
+const tick=()=>{
+  const p=parts(new Date());
+  $('time').firstChild.nodeValue=`${p.hour}:${p.minute}`;
+  $('time').lastChild.textContent=p.second;
+  const day=`${p.year}-${p.month}-${p.day}`;
+  if(day!==lastDay){
+    lastDay=day;
+    const d=$('date');d.textContent=`${p.month}월 ${p.day}일 `;
+    const w=document.createElement('em');w.textContent=p.weekday;if(p.weekday!=='일요일')w.style.color='inherit';d.appendChild(w);
+    trip(+p.year,+p.month,+p.day);loadTodo(day);
+  }
+};
+const hm=d=>{const p=parts(d);return `${p.hour}:${p.minute}`};
+
+/* trip */
+const cd=CONFIG.countdown,ymd=s=>{const [y,m,d]=s.split('-').map(Number);return [Date.UTC(y,m-1,d),m,d]};
+const [START,sm,sd]=ymd(cd.start),[END,em,ed]=ymd(cd.end||cd.start);
+$('tripd').textContent=END>START?`${sm}월 ${sd}일 ~ ${em}월 ${ed}일`:`${sm}월 ${sd}일`;
+const trip=(y,m,d)=>{
+  const t=Date.UTC(y,m-1,d),n=Math.round((START-t)/864e5);
+  if(n>0){$('tripl').textContent=`${cd.name}까지`;$('dd').textContent=`D-${n}`}
+  else if(t<=END){$('tripl').textContent=cd.name;$('dd').textContent=n===0?'D-DAY':`${1-n}일째`}
+  else{$('tripl').textContent=cd.name;$('dd').textContent='지남'}
+};
+
+/* to-dos */
+const KEY='pad-dash-todo-v1';
+let store={};
+try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const ph=['첫 번째 할 일','두 번째 할 일','세 번째 할 일'];
+const count=()=>{const a=store.items.filter(i=>i.t.trim()),k=a.filter(i=>i.d).length;$('cnt').textContent=a.length?`${a.length}개 중 ${k}개 완료`:''};
+const loadTodo=day=>{
+  if(store.day!==day)store={day,items:(store.items||[]).filter(i=>i.t&&!i.d).slice(0,3)};
+  while(store.items.length<3)store.items.push({t:'',d:false});
+  $('todo').innerHTML=store.items.map((_,i)=>`<li id="r${i}"><input class="chk" type="checkbox" id="c${i}" aria-label="${ph[i]} 완료"><input type="text" id="t${i}" placeholder="${ph[i]}" maxlength="60" enterkeyhint="done" autocomplete="off"></li>`).join('');
+  store.items.forEach((it,i)=>{
+    const c=$('c'+i),t=$('t'+i),r=$('r'+i);
+    t.value=it.t;c.checked=it.d;r.classList.toggle('done',it.d);
+    t.oninput=()=>{it.t=t.value;save();count()};
+    t.onkeydown=e=>{if(e.key==='Enter')t.blur()};
+    c.onchange=()=>{it.d=c.checked;r.classList.toggle('done',it.d);save();count()};
+  });
+  save();count();
+};
+
+/* weather */
+const ICON={
+  sun:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="14" fill="#ff9f0a"/><g stroke="#ff9f0a" stroke-width="4" stroke-linecap="round"><path d="M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M13.6 50.4l4.2-4.2M46.2 17.8l4.2-4.2"/></g></svg>',
+  moon:'<svg viewBox="0 0 64 64"><path d="M40 8a24 24 0 1 0 16 38A20 20 0 0 1 40 8Z" fill="#ffd60a"/></svg>',
+  part:'<svg viewBox="0 0 64 64"><circle cx="24" cy="22" r="11" fill="#ff9f0a"/><path d="M20 52a10 10 0 0 1 1-20 14 14 0 0 1 27 3 9 9 0 0 1 0 17Z" fill="#d1d1d6"/></svg>',
+  cloud:'<svg viewBox="0 0 64 64"><path d="M16 50a12 12 0 0 1 2-24 17 17 0 0 1 32 4 10 10 0 0 1 0 20Z" fill="#c7c7cc"/></svg>',
+  rain:'<svg viewBox="0 0 64 64"><path d="M16 40a11 11 0 0 1 2-22 16 16 0 0 1 30 4 9 9 0 0 1 0 18Z" fill="#c7c7cc"/><g stroke="#0a84ff" stroke-width="4" stroke-linecap="round"><path d="M22 46l-3 8M33 46l-3 8M44 46l-3 8"/></g></svg>',
+  snow:'<svg viewBox="0 0 64 64"><path d="M16 40a11 11 0 0 1 2-22 16 16 0 0 1 30 4 9 9 0 0 1 0 18Z" fill="#c7c7cc"/><g fill="#64d2ff"><circle cx="21" cy="50" r="3"/><circle cx="32" cy="54" r="3"/><circle cx="43" cy="50" r="3"/></g></svg>',
+  fog:'<svg viewBox="0 0 64 64"><g stroke="#aeaeb2" stroke-width="5" stroke-linecap="round"><path d="M12 24h40M8 34h44M14 44h36"/></g></svg>',
+  storm:'<svg viewBox="0 0 64 64"><path d="M16 40a11 11 0 0 1 2-22 16 16 0 0 1 30 4 9 9 0 0 1 0 18Z" fill="#aeaeb2"/><path d="M34 40l-8 12h7l-4 10 12-15h-7l4-7Z" fill="#ffd60a"/></svg>'
+};
+const wcode=(c,day)=>c===0?[day?'sun':'moon','맑음']:c<=2?[day?'part':'cloud','구름 조금']:c===3?['cloud','흐림']:c<=48?['fog','안개']:c<=57?['rain','이슬비']:c<=67?['rain','비']:c<=77?['snow','눈']:c<=82?['rain','소나기']:c<=86?['snow','눈']:['storm','뇌우'];
+const weather=async()=>{
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CONFIG.city.lat}&longitude=${CONFIG.city.lon}&current=temperature_2m,apparent_temperature,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=${encodeURIComponent(TZ)}&forecast_days=1`);
+    if(!r.ok)throw 0;
+    const j=await r.json(),c=j.current,[ic,tx]=wcode(+c.weather_code,+c.is_day===1);
+    $('deg').textContent=`${Math.round(c.temperature_2m)}°`;
+    $('ico').innerHTML=ICON[ic];
+    $('cond').textContent=tx;
+    $('hl').textContent=`최고 ${Math.round(j.daily.temperature_2m_max[0])}° · 최저 ${Math.round(j.daily.temperature_2m_min[0])}° · 체감 ${Math.round(c.apparent_temperature)}°`;
+    $('wxt').textContent=hm(new Date());
+    fails.delete('wx');
+  }catch(e){if(!$('ico').innerHTML){$('cond').textContent='날씨 연결 안 됨'}fails.add('wx')}
+  note();
+};
+
+/* exchange rates */
+const n1=v=>v.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const showFx=(krw,jpy,when,fallback=false)=>{
+  if(![krw,jpy].every(v=>Number.isFinite(v)&&v>0))throw new Error('Invalid exchange rates');
+  const source=$('fx-source');
+  source.href=fallback?'https://frankfurter.dev/':'https://www.exchangerate-api.com';
+  source.textContent=fallback?'Rates by Frankfurter':'Rates By Exchange Rate API';
+  $('usd').textContent=n1(krw);
+  $('jpy').textContent=n1(krw/jpy*100);
+  $('fxt').textContent=`${when} 기준 · 제공처 일일 고시`;
+};
+const fx=async()=>{
+  try{
+    const r=await fetch('https://open.er-api.com/v6/latest/USD');if(!r.ok)throw 0;
+    const j=await r.json();if(j.result!=='success')throw 0;
+    const p=parts(new Date(j.time_last_update_unix*1000));
+    showFx(+j.rates.KRW,+j.rates.JPY,`${p.month}/${p.day}`);fails.delete('fx');
+  }catch(e){
+    try{
+      const r=await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW,JPY');if(!r.ok)throw 0;
+      const j=await r.json(),d=String(j.date).split('-');
+      showFx(+j.rates.KRW,+j.rates.JPY,`${+d[1]}/${+d[2]}`,true);fails.delete('fx');
+    }catch(e2){if($('usd').textContent==='—')$('fxt').textContent='환율 연결 안 됨';fails.add('fx')}
+  }
+  note();
+};
+
+/* stock quotes: TradingView single quote widget */
+const quote=(el,sym)=>{
+  const box=$(el), label=box.querySelector('.small'), value=box.querySelector('.val');
+  const link=box.parentElement.querySelector('.tv-footer a');
+  link.href='https://www.tradingview.com/symbols/'+encodeURIComponent(sym.replace(':','-'))+'/';
+  const fail=()=>{
+    label.textContent='카드에서 시세를 불러오지 못했어요';
+    fails.add(el);note();
+  };
+  const w=document.createElement('div');w.className='tradingview-widget-container';
+  const inner=document.createElement('div');inner.className='tradingview-widget-container__widget';
+  const script=document.createElement('script');
+  script.type='text/javascript';
+  script.src='https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js';
+  script.async=true;
+  script.textContent=JSON.stringify({symbol:sym,width:'100%',isTransparent:true,colorTheme:'light',locale:'kr'});
+  script.onerror=fail;
+  const timer=setTimeout(fail,12000);
+  const obs=new MutationObserver(()=>{
+    const frame=w.querySelector('iframe');
+    if(!frame)return;
+    frame.title=sym+' TradingView 시세';
+    frame.addEventListener('load',()=>{
+      clearTimeout(timer);value.hidden=true;label.hidden=true;fails.delete(el);note();
+    },{once:true});
+    obs.disconnect();
+  });
+  obs.observe(w,{childList:true,subtree:true});
+  w.append(inner,script);
+  box.appendChild(w);
+};
+$('city').textContent=CONFIG.city.name;
+CONFIG.stocks.slice(0,2).forEach((s,i)=>{$('n'+(i+1)).textContent=s.name;quote('tv'+(i+1),s.symbol)});
+
+/* full screen and keep awake */
+let wake=null;
+$('fs').onclick=async()=>{
+  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}
+  try{if(document.fullscreenElement&&'wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){}
+};
+document.addEventListener('fullscreenchange',()=>{
+  $('fs').textContent=document.fullscreenElement?'창 모드':'전체 화면';
+  if(!document.fullscreenElement&&wake)wake.release().catch(()=>{});
+});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){weather();fx()}});
+
+tick();setInterval(tick,1000);
+weather();setInterval(weather,15*60e3);
+fx();setInterval(fx,60*60e3);
+}
+</script>
+</body>
+</html>
